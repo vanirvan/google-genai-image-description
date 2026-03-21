@@ -2,6 +2,8 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { ApiError, GoogleGenAI } from '@google/genai'
 
+import { env } from 'cloudflare:workers'
+
 const SYSTEM_PROMPT = `You are an efficient image recognition AI. Your task is to describe the image in a single, concise sentence (maximum 20 words). Focus strictly on the primary subject and the main action. Do not use filler phrases like 'This image shows' or 'I can see'.`
 
 const inputValidation = z.object({
@@ -21,8 +23,11 @@ export const getImageDescription = createServerFn({ method: 'POST' })
   .handler(async ({ data }) => {
     const { base64Image, mimeType } = data
 
+    const AISTUDIO_API_KEY = env.AISTUDIO_API_KEY
+    console.log(AISTUDIO_API_KEY)
+
     const ai = new GoogleGenAI({
-      apiKey: process.env.AISTUDIO_API_KEY,
+      apiKey: AISTUDIO_API_KEY,
     })
 
     for (const model of modelPriority) {
